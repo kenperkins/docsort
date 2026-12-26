@@ -1,6 +1,6 @@
 FROM node:22-slim AS base
-# pnpm pinned: pnpm 11 turns onlyBuiltDependencies violations into hard install failures.
-RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
+# pnpm version comes from packageManager in package.json
+RUN corepack enable
 WORKDIR /app
 
 # canvas and better-sqlite3 compile native modules

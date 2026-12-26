@@ -1,0 +1,4 @@
+# Standalone project: not in the root workspace, since the image excludes sync-agent/.
+
+# 14 days, in minutes
+minimumReleaseAge: 20160

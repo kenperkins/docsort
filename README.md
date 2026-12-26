@@ -132,7 +132,7 @@ and migration status need a login.
 endpoint takes the PDF itself as base64; it never fetches URLs.
 
 ```bash
-cd sync-agent && npm install
+cd sync-agent && corepack enable && pnpm install --frozen-lockfile
 API_URL=https://docsort.example.com/api/upload/submit API_KEY=... WATCH_PATHS=~/Downloads node index.js
 ```
 
