@@ -1,0 +1,37 @@
+// Renovate runs in-cluster from kenperkins/perkins.io (apps/renovate/), daily, as the
+// perkins-renovate GitHub App. It never runs dependency install scripts (allowScripts: false
+// in its global config).
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", "helpers:pinGitHubActionDigests"],
+  timezone: "America/Los_Angeles",
+
+  // Hold every update until it has been out 14 days, and don't open its branch before then.
+  // pnpm-workspace.yaml's minimumReleaseAge enforces the same for transitive packages.
+  minimumReleaseAge: "14 days",
+  internalChecksFilter: "strict",
+  prConcurrentLimit: 5,
+  prHourlyLimit: 0,
+
+  // Refreshes transitive dependencies (where most audit fixes land); pnpm still refuses
+  // anything under 14 days old.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ["before 6am on monday"],
+  },
+
+  packageRules: [
+    {
+      matchManagers: ["github-actions"],
+      groupName: "GitHub Actions",
+    },
+    {
+      // Their install scripts are approved per version in pnpm-workspace.yaml (allowBuilds), so
+      // CI fails with ERR_PNPM_IGNORED_BUILDS until the new version is reviewed and approved.
+      matchPackageNames: ["better-sqlite3", "canvas"],
+      prBodyNotes: [
+        "**Install script approval needed.** CI fails with `ERR_PNPM_IGNORED_BUILDS` until `allowBuilds` in `pnpm-workspace.yaml` approves this version. Review it first: `scripts/verify-build-script.py {{{depName}}} {{{currentVersion}}} {{{newVersion}}}` and the runbook in kenperkins/perkins.io `docs/dependency-build-scripts.md`.",
+      ],
+    },
+  ],
+}
