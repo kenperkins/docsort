@@ -20,7 +20,20 @@
     schedule: ["before 6am on monday"],
   },
 
+  // Later rules override earlier ones, so the specific groups below win over the catch-all.
   packageRules: [
+    {
+      // One PR, one build and one deploy for routine updates, instead of PRs that all edit
+      // pnpm-lock.yaml and conflict with each other after every merge.
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      groupName: "non-major dependencies",
+    },
+    {
+      // Majors usually need code changes: list them on the Dependency Dashboard and open a PR
+      // only when its checkbox is ticked.
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+    },
     {
       matchManagers: ["github-actions"],
       groupName: "GitHub Actions",
@@ -28,7 +41,9 @@
     {
       // Their install scripts are approved per version in pnpm-workspace.yaml (allowBuilds), so
       // CI fails with ERR_PNPM_IGNORED_BUILDS until the new version is reviewed and approved.
+      // Kept out of the non-major group so that review can't block every other update.
       matchPackageNames: ["better-sqlite3", "canvas"],
+      groupName: "native modules",
       prBodyNotes: [
         "**Install script approval needed.** CI fails with `ERR_PNPM_IGNORED_BUILDS` until `allowBuilds` in `pnpm-workspace.yaml` approves this version. Review it first: `scripts/verify-build-script.py {{{depName}}} {{{currentVersion}}} {{{newVersion}}}` and the runbook in kenperkins/perkins.io `docs/dependency-build-scripts.md`.",
       ],
