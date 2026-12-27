@@ -16,4 +16,4 @@ allowBuilds:
 # renders with canvas@3; two DOMMatrix classes make tiling-pattern pages fail with
 # "Expected DOMMatrix". Pin everything to one canvas.
 overrides:
-  canvas: 3.1.0
+  canvas: 3.2.5
