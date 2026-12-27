@@ -48,5 +48,29 @@
         "**Install script approval needed.** CI fails with `ERR_PNPM_IGNORED_BUILDS` until `allowBuilds` in `pnpm-workspace.yaml` approves this version. Review it first: `scripts/verify-build-script.py {{{depName}}} {{{currentVersion}}} {{{newVersion}}}` and the runbook in kenperkins/perkins.io `docs/dependency-build-scripts.md`.",
       ],
     },
+    {
+      // vite, its @vitejs plugins and vitest have to move together: each plugin-react major
+      // supports specific vite majors (4.7 stops at vite 7; vite 8 needs plugin-react 6), and
+      // vitest runs on vite. One approval, one PR, one CI run for the pair.
+      matchPackageNames: ["vite", "@vitejs/**", "vitest", "@vitest/**"],
+      matchUpdateTypes: ["major"],
+      groupName: "vite",
+    },
+    {
+      // Express 5 needs @types/express 5; either one alone fails the type check.
+      matchPackageNames: ["express", "@types/express"],
+      matchUpdateTypes: ["major"],
+      groupName: "express",
+    },
+    {
+      // pdfjs-dist, pdf-to-img and canvas must agree on one canvas (see the canvas override in
+      // pnpm-workspace.yaml: two DOMMatrix classes broke tiling-pattern pages), and pdfjs-dist
+      // "minor" bumps have changed its API. Any update to them is a deliberate PDF-rendering
+      // test, so they wait for a dashboard checkbox whatever the update type. canvas keeps the
+      // install-script note from the native modules rule.
+      matchPackageNames: ["pdfjs-dist", "pdf-to-img", "canvas"],
+      groupName: "PDF rendering",
+      dependencyDashboardApproval: true,
+    },
   ],
 }
