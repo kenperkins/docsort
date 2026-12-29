@@ -5,6 +5,13 @@ packages:
 # 14 days, in minutes
 minimumReleaseAge: 20160
 
+# Refuse a release published with weaker trust than earlier ones (e.g. by hand after
+# provenance-signed CI releases): the usual sign of a stolen publish token.
+trustPolicy: no-downgrade
+# Only for releases from the last 90 days (in minutes): older ones predate provenance or have
+# had time to be caught, and a takeover release is recent by nature.
+trustPolicyIgnoreAfter: 129600
+
 # Build scripts are denied unless listed. Native modules are approved per version, so a
 # new release's install script runs only after its version is added here.
 allowBuilds:
