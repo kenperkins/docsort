@@ -72,5 +72,12 @@
       groupName: "PDF rendering",
       dependencyDashboardApproval: true,
     },
+    {
+      // The shared base image (node:22-trixie-slim, pinned by digest) moves on the lagged-digest
+      // schedule, in its own PR rather than the non-major group: each update is the newest digest
+      // whose contents are all 14+ days old (perkins.io #165).
+      matchDatasources: ["custom.lagged-digests"],
+      groupName: "base image",
+    },
   ],
 }
